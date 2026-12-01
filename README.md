@@ -11,7 +11,7 @@ O visual (personagens 2D em um mundo 3D pintado, contorno de tinta, desfoque de 
 | 01 | A Rinoceronte Vereadora (Cacareco, São Paulo, 1959) | cenas prontas, falta renderizar |
 | 02 | A Guerra dos Rabos (ratos de Hanói, 1902) | cenas prontas, falta renderizar |
 | 03 | Gatos de Paraquedas (Bornéu, 1960) | cenas prontas, falta renderizar |
-| 04 | O Pássaro e o Trem-Bala (Japão, série 500) | roteiro pronto |
+| 04 | O Pássaro e o Trem-Bala (Japão, série 500) | cenas prontas, falta renderizar |
 | 05 | A Guerra contra os Emus (Austrália, 1932) | roteiro pronto |
 
 Detalhes, fontes e cuidados de cada história em [`docs/historias.md`](docs/historias.md).

@@ -1,7 +1,7 @@
 import React from "react";
 import * as THREE from "three";
 import { B, C, S, Card, Painted, Sky, mat, V, art } from "./stage";
-import { cartaz, placa, arvore, moita, palmeira, cabana, arroz } from "./arte";
+import { cartaz, placa, arvore, moita, palmeira, cabana, arroz, montanha, casa, trem } from "./arte";
 import { brick, cobbleHD, facadeHD, grassHD, planksHD, roofHD, stoneHD, cloudHD, ctex } from "./base/paint";
 
 export const NOITE = { sun: [-8, 5, 6] as V, lit: [0.62, 0.58, 0.92] as V, shade: [0.1, 0.09, 0.27] as V, lift: [0.02, 0.025, 0.1] as V, fog: "#34306a", fogNear: 10, fogFar: 60 };
@@ -247,3 +247,26 @@ export const VilaBorneu: React.FC<{ noite?: boolean }> = () => (
   </>
 );
 export const Ceu: React.FC<{ topo?: string; base?: string }> = ({ topo = "#2f84d6", base = "#cfe8f6" }) => <><Sky stops={[base, "#8ec8ee", topo]} /><Clouds /></>;
+
+// ---------------- EP04: Japao, linha do trem, rio ----------------
+export const Japao: React.FC<{ casas?: boolean; semTrilho?: boolean }> = ({ casas = true, semTrilho }) => (
+  <>
+    <Sky stops={["#fff0cc", "#a8dcf0", "#4a9ae0"]} /><Clouds />
+    <mesh position={[0, 6, -70]}><coneGeometry args={[34, 30, 4]} /><meshBasicMaterial color="#8aa0d0" fog={false} /></mesh>
+    <mesh position={[0, 17, -69]}><coneGeometry args={[11, 8, 4]} /><meshBasicMaterial color="#f6f8ff" fog={false} /></mesh>
+    <B p={[0, -0.25, -8]} s={[90, 0.5, 60]} map={grassHD()} rep={[20, 14]} c="#b8e07a" cast={false} />
+    {!semTrilho && <><B p={[0, 0.04, -2.2]} s={[80, 0.1, 2.2]} c="#8d8a92" cast={false} /><B p={[0, 0.13, -2.55]} s={[80, 0.06, 0.1]} c="#c8ccd6" cast={false} /><B p={[0, 0.13, -1.85]} s={[80, 0.06, 0.1]} c="#c8ccd6" cast={false} />{Array.from({ length: 40 }).map((_, i) => <B key={i} p={[-30 + i * 1.6, 0.09, -2.2]} s={[0.3, 0.05, 1.7]} c="#6a5a4a" cast={false} />)}</>}
+    {casas && [-9, -4.5, 6, 10.5].map((x, i) => <Card key={x} p={[x, 0, -6.5 - (i % 2)]} t={casa(i % 2)} h={3.2} shadow={0.3} />)}
+    {Array.from({ length: 20 }).map((_, i) => <Card key={i} p={[-38 + i * 4, 0, -12 - (i % 3) * 2.5]} t={arvore(i % 3)} h={5 + R(i) * 2} flip={i % 2 === 0} shadow={0.2} />)}
+  </>
+);
+export const Rio: React.FC = () => (
+  <>
+    <Sky stops={["#fff0cc", "#a8dcf0", "#4a9ae0"]} /><Clouds />
+    <B p={[0, -0.3, -4]} s={[90, 0.5, 14]} c="#4aa8c8" cast={false} /><B p={[0, -0.28, -4]} s={[90, 0.1, 14]} map={cloudHD(4)} c="#8ad4e8" cast={false} />
+    <B p={[0, -0.25, -16]} s={[90, 0.5, 18]} map={grassHD()} rep={[20, 5]} c="#b8e07a" cast={false} />
+    <B p={[0, -0.25, 6]} s={[90, 0.5, 8]} map={grassHD()} rep={[20, 3]} c="#b8e07a" cast={false} />
+    {Array.from({ length: 16 }).map((_, i) => <Card key={i} p={[-34 + i * 4.4, 0, -11 + R(i) * 2]} t={arvore(i % 3)} h={5 + R(i) * 2} flip={i % 2 === 0} shadow={0.2} />)}
+    {Array.from({ length: 14 }).filter((_, i) => Math.abs(-14 + i * 2.1) > 4.6).map((_, i) => <Card key={i} p={[(i < 4 ? -14 + i * 2.1 : 5 + (i - 4) * 2.1), 0, 4.2 + (i % 2) * 0.5]} t={arroz(i % 3)} h={1.6} shadow={0.1} />)}
+  </>
+);
