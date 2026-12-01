@@ -1,6 +1,7 @@
 import React from "react";
+import * as THREE from "three";
 import { B, C, S, Card, Painted, Sky, mat, V, art } from "./stage";
-import { cartaz, placa, arvore, moita } from "./arte";
+import { cartaz, placa, arvore, moita, palmeira, cabana, arroz } from "./arte";
 import { brick, cobbleHD, facadeHD, grassHD, planksHD, roofHD, stoneHD, cloudHD, ctex } from "./base/paint";
 
 export const NOITE = { sun: [-8, 5, 6] as V, lit: [0.62, 0.58, 0.92] as V, shade: [0.1, 0.09, 0.27] as V, lift: [0.02, 0.025, 0.1] as V, fog: "#34306a", fogNear: 10, fogFar: 60 };
@@ -8,9 +9,10 @@ export const R = (i: number) => { const x = Math.sin(i * 91.7) * 43758.5; return
 export const Clouds: React.FC = () => <>{[[-38, 34, -120, 40], [22, 52, -130, 52], [55, 22, -110, 30], [-10, 70, -140, 44]].map(([x, y, z, w], i) => <mesh key={i} position={[x, y, z]} layers={3}><planeGeometry args={[w, w / 2]} /><meshBasicMaterial map={cloudHD(i + 2)} transparent depthWrite={false} fog={false} /></mesh>)}</>;
 
 // ---------------- RUA ----------------
-export const Predio: React.FC<{ x: number; z: number; w: number; h: number; i: number; ry?: number; noite?: boolean }> = ({ x, z, w, h, i, ry = 0, noite }) => {
-  const wall = ["#e8a15c", "#f1dca6", "#c9604a", "#8fbcae", "#e6c06a", "#b8735e"][i % 6];
-  const fac = facadeHD("p" + i + w + h, w, h, { wall, shutter: ["#2f6f6a", "#7a3b30", "#37547f"][i % 3], door: false, brick: i % 6 === 5 });
+export type PalPredio = { walls: string[]; shutters: string[]; signs: string[]; roofs?: string[] };
+export const Predio: React.FC<{ x: number; z: number; w: number; h: number; i: number; ry?: number; noite?: boolean; pal?: PalPredio }> = ({ x, z, w, h, i, ry = 0, noite, pal }) => {
+  const wall = (pal?.walls ?? ["#e8a15c", "#f1dca6", "#c9604a", "#8fbcae", "#e6c06a", "#b8735e"])[i % (pal?.walls.length ?? 6)];
+  const fac = facadeHD("p" + i + w + h + wall, w, h, { wall, shutter: (pal?.shutters ?? ["#2f6f6a", "#7a3b30", "#37547f"])[i % (pal?.shutters.length ?? 3)], door: false, brick: !pal && i % 6 === 5 });
   const andares = Math.floor((h - 3.2) / 1.9), cols = Math.max(2, Math.floor(w / 1.5));
   return (
     <group position={[x, 0, z]} rotation={[0, ry, 0]}>
@@ -18,7 +20,7 @@ export const Predio: React.FC<{ x: number; z: number; w: number; h: number; i: n
       <B p={[0, 0.35, 0.04]} s={[w + 0.1, 0.7, 0.14]} map={stoneHD()} rep={[w / 3, 0.25]} />
       <B p={[0, 3.05, 0.12]} s={[w + 0.25, 0.22, 0.34]} c="#f6ead0" />
       <B p={[0, h + 0.08, -0.05]} s={[w + 0.4, 0.3, 0.55]} c="#f6ead0" /><B p={[0, h - 0.18, 0.08]} s={[w + 0.2, 0.14, 0.3]} c="#c9a878" />
-      <B p={[0, h + 0.55, -0.75]} s={[w + 0.15, 0.12, 1.9]} r={[0.55, 0, 0]} map={roofHD(i % 2 ? "#b8452f" : "#6f5f78")} rep={[w / 2, 1]} />
+      <B p={[0, h + 0.55, -0.75]} s={[w + 0.15, 0.12, 1.9]} r={[0.55, 0, 0]} map={roofHD(pal?.roofs ? pal.roofs[i % pal.roofs.length] : i % 2 ? "#b8452f" : "#6f5f78")} rep={[w / 2, 1]} />
       <B p={[w * 0.28, h + 1.25, -1.5]} s={[0.45, 1.1, 0.45]} map={brick()} /><B p={[w * 0.28, h + 1.85, -1.5]} s={[0.6, 0.14, 0.6]} c="#5a4a50" />
       {Array.from({ length: andares }).map((_, a) => Array.from({ length: cols }).map((__, k) => { const X = (k - (cols - 1) / 2) * (w / cols), Y = 4.1 + a * 1.9; return (
         <group key={`${a}.${k}`} position={[X, Y, 0.02]}>
@@ -31,7 +33,7 @@ export const Predio: React.FC<{ x: number; z: number; w: number; h: number; i: n
       <B p={[-w * 0.22, 1.15, 0.06]} s={[1.05, 2.3, 0.14]} c="#5b3324" /><B p={[-w * 0.22, 1.5, 0.14]} s={[0.7, 1.1, 0.06]} c="#8cc6d8" /><S p={[-w * 0.22 + 0.34, 1.05, 0.2]} rad={0.07} c="#f2c14e" />
       <B p={[w * 0.2, 1.55, 0.06]} s={[w * 0.42, 1.7, 0.12]} c="#f6ead0" /><B p={[w * 0.2, 1.55, 0.12]} s={[w * 0.38, 1.5, 0.08]} c="#ffd47f" />
       {Array.from({ length: 7 }).map((_, k) => <B key={k} p={[w * 0.2 + (k - 3) * w * 0.064, 2.62, 0.55]} s={[w * 0.064, 0.07, 1.05]} r={[0.38, 0, 0]} c={k % 2 ? "#fff1d8" : ["#d2433a", "#2f8a6c", "#3d6ab0"][i % 3]} />)}
-      <Painted p={[0, 3.55, 0.12]} w={w * 0.8} h={w * 0.8 * 0.18} t={placa(["PADARIA", "ALFAIATE", "CAFÉ PAULISTA", "FARMÁCIA", "ARMAZÉM", "BARBEARIA"][i % 6], { w: 1024, h: 184, fundo: ["#7d2f2a", "#1f5560", "#4a3270"][i % 3] })} />
+      <Painted p={[0, 3.55, 0.12]} w={w * 0.8} h={w * 0.8 * 0.18} t={placa((pal?.signs ?? ["PADARIA", "ALFAIATE", "CAFÉ PAULISTA", "FARMÁCIA", "ARMAZÉM", "BARBEARIA"])[i % (pal?.signs.length ?? 6)], { w: 1024, h: 184, fundo: ["#7d2f2a", "#1f5560", "#4a3270"][i % 3] })} />
     </group>
   );
 };
@@ -170,3 +172,78 @@ export const Camara: React.FC = () => (
     {[-9.5, 9.5].map((x, i) => <Card key={x} p={[x, 0, -2]} t={arvore(i)} h={6} shadow={0.3} />)}
   </>
 );
+
+// ---------------- EP02: Hanói, esgoto, guichê, fazenda ----------------
+export const HANOI: PalPredio = { walls: ["#e9c15a", "#f2d995", "#d9a05a", "#e8b86a", "#c9d6a0"], shutters: ["#2f7d52", "#2f7d52", "#3a6f8a"], signs: ["PHỞ", "TRÀ", "LỤA", "CHỢ", "THUỐC", "GẠO"], roofs: ["#b8452f", "#a63f2c"] };
+export const Halo: React.FC<{ p: V; s: number; c?: [number, number, number]; o?: number }> = ({ p, s, c = [2.2, 1.5, 0.7], o = 1 }) => {
+  const t = React.useMemo(() => ctex("halo", 256, 256, (g) => { const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.25, "rgba(255,255,255,.5)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }), []);
+  const m = React.useMemo(() => new THREE.SpriteMaterial({ map: t, color: new THREE.Color(...c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: o, fog: false }), [t, c.join(), o]);
+  return <sprite position={p} scale={[s, s, 1]} material={m} />;
+};
+export const bandeira = () => ctex("bandeiraFR", 256, 170, (g) => { g.fillStyle = "#2a4ba8"; g.fillRect(0, 0, 86, 170); g.fillStyle = "#f6f2ea"; g.fillRect(86, 0, 84, 170); g.fillStyle = "#d8363a"; g.fillRect(170, 0, 86, 170); });
+export const Lanternas: React.FC<{ y: number; z: number; x0: number; x1: number; n: number }> = ({ y, z, x0, x1, n }) => (
+  <>{Array.from({ length: n }).map((_, i) => { const x = x0 + ((x1 - x0) * i) / (n - 1), yy = y - 0.5 * Math.sin((i / (n - 1)) * Math.PI) * 0.9; return <group key={i} position={[x, yy, z]}><S p={[0, 0, 0]} rad={0.2} sc={[1, 1.25, 1]} c="#e8352f" detail={1} cast={false} /><B p={[0, 0.3, 0]} s={[0.08, 0.1, 0.08]} c="#e0aa4f" cast={false} /><B p={[0, -0.3, 0]} s={[0.06, 0.18, 0.06]} c="#e0aa4f" cast={false} /></group>; })}</>
+);
+export const RuaHanoi: React.FC<{ noite?: boolean }> = ({ noite }) => (
+  <>
+    <Sky stops={noite ? ["#7a4f8a", "#2f2c6e", "#0e1238"] : ["#f5e2c0", "#9fd0ee", "#3a82d0"]} />{!noite && <Clouds />}
+    <B p={[0, -0.25, -2]} s={[70, 0.5, 40]} map={cobbleHD()} rep={[16, 9]} c="#e8d2a4" cast={false} />
+    <B p={[0, 0.08, -4.4]} s={[70, 0.16, 2.4]} map={stoneHD("calc")} rep={[22, 0.8]} c="#e8d8b8" /><B p={[0, 0.1, -3.15]} s={[70, 0.22, 0.2]} c="#e8dcc4" />
+    {[-15.4, -10.6, -6, -1.6, 3.1, 7.8, 12.6].map((x, i) => <Predio key={x} x={x} z={-5.6 - (i % 2) * 0.45} w={4.35} h={[6.4, 7.6, 6.8, 8.2, 6.6, 7.4, 6.9][i]} i={i} pal={HANOI} noite={noite} />)}
+    {[-1, 1].map((sd) => [0, 1].map((k) => <Predio key={`${sd}${k}`} x={sd * 9.6} z={-1 + k * 4.4} w={4.3} h={6.6 + k * 1.4} i={(sd > 0 ? 1 : 3) + k} ry={-sd * Math.PI / 2} pal={HANOI} noite={noite} />))}
+    <Painted p={[-1.7, 6.6, -3.9]} w={1.6} h={1.07} t={bandeira()} r={[0, 0, 0.04]} />
+    <Lanternas y={5.2} z={-3.5} x0={-6} x1={6} n={9} />
+    <Poste p={[-3.7, 0, -3.4]} /><Poste p={[3.9, 0, -3.4]} />
+    {[-6.2, 6.4].map((x, i) => <Card key={x} p={[x, 0, -3.1]} t={palmeira(i)} h={6.2} flip={i === 1} shadow={0.25} />)}
+    {[-3.2, 2.2].map((x, i) => <group key={x} position={[x, 0, -3.5]}><C p={[0, 0.4, 0]} rt={0.35} rb={0.3} h={0.8} map={planksHD()} rep={[1, 0.4]} /><S p={[0, 0.95, 0]} rad={0.36} sc={[1, 0.5, 1]} c={["#e8c25a", "#c9a05a"][i]} /></group>)}
+  </>
+);
+const esgotoAgua = () => ctex("esgotoAgua", 512, 512, (g, r) => { g.fillStyle = "#3f8f78"; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 60; i++) { g.strokeStyle = r() > 0.5 ? "rgba(190,255,230,.35)" : "rgba(10,60,60,.3)"; g.lineWidth = 3 + r() * 4; const y = r() * 512; g.beginPath(); g.moveTo(r() * 512, y); g.quadraticCurveTo(r() * 512, y + 14, r() * 512, y); g.stroke(); } });
+export const Esgoto: React.FC<{ comprimento?: number; novo?: boolean }> = ({ comprimento = 46, novo }) => (
+  <>
+    <Sky stops={["#1d3a38", "#1d3a38", "#1d3a38"]} />
+    <B p={[0, -0.25, -comprimento / 2 + 6]} s={[9, 0.5, comprimento]} map={stoneHD("esg")} rep={[2.2, comprimento / 4]} c="#b8c9c0" cast={false} />
+    <B p={[0, -0.02, -comprimento / 2 + 6]} s={[2.4, 0.08, comprimento]} map={esgotoAgua()} rep={[1, comprimento / 3]} cast={false} />
+    {[-1, 1].map((sd) => <group key={sd}><B p={[sd * 4.4, 3, -comprimento / 2 + 6]} s={[0.4, 6.4, comprimento]} map={brick()} rep={[comprimento / 3, 2]} c={novo ? "#e6c6a0" : "#c8a888"} /><B p={[sd * 1.3, 0.14, -comprimento / 2 + 6]} s={[0.3, 0.3, comprimento]} c="#8fa59c" /><C p={[sd * 3.7, 4.7, -comprimento / 2 + 6]} rt={0.22} h={comprimento} r={[Math.PI / 2, 0, 0]} c={sd > 0 ? "#b0753f" : "#5a8a8c"} /></group>)}
+    <B p={[0, 6.4, -comprimento / 2 + 6]} s={[9, 0.4, comprimento]} map={brick()} rep={[3, comprimento / 3]} c="#a88868" />
+    {Array.from({ length: Math.floor(comprimento / 6) }).map((_, i) => <group key={i} position={[0, 0, 5 - i * 6]}><mesh position={[0, 3.2, 0]} material={mat("#c8b090")} castShadow><torusGeometry args={[4.2, 0.2, 8, 24, Math.PI]} /></mesh><C p={[0, 5.2, 0]} rt={0.02} h={1.6} c="#2f2a2a" /><S p={[0, 4.35, 0]} rad={0.2} c="#ffe39a" cast={false} /><Halo p={[0, 4.35, 0]} s={3.2} c={[1.6, 1.25, 0.6]} o={0.7} /></group>)}
+  </>
+);
+export const Guiche: React.FC<{ p: V; texto?: string }> = ({ p, texto = "1 CENTAVO POR RATO" }) => (
+  <group position={p}>
+    <B p={[0, 1.6, -0.6]} s={[3.6, 3.2, 0.5]} c="#a5663c" map={planksHD()} rep={[1, 1]} />
+    {[-1.75, 1.75].map((x) => <B key={x} p={[x, 1.6, -0.1]} s={[0.12, 3.2, 1]} c="#8a5a3a" />)}
+    <B p={[0, 1.38, 0.35]} s={[3, 0.14, 0.9]} c="#6d3d24" />
+    {Array.from({ length: 9 }).map((_, k) => <B key={k} p={[(k - 4) * 0.46, 3.45, 0.38]} s={[0.46, 0.08, 1.2]} r={[0.42, 0, 0]} c={k % 2 ? "#fff1d8" : "#d2433a"} />)}
+    <Painted p={[0, 4.5, 0.22]} w={3.4} h={0.85} t={placa(texto, { w: 1024, h: 256, fundo: "#2c6a4a", sub: undefined })} />
+    {[-1.6, 1.6].map((x) => <B key={x} p={[x, 1.6, 0.4]} s={[0.18, 3.2, 0.18]} c="#7d4329" />)}
+  </group>
+);
+export const Fazenda: React.FC = () => (
+  <>
+    <Sky stops={["#ffd9a0", "#f2a280", "#6a5aa0"]} />
+    <B p={[0, -0.25, -8]} s={[80, 0.5, 50]} map={grassHD()} rep={[18, 12]} c="#cfe0a0" cast={false} />
+    <B p={[0, 0.02, 1.5]} s={[16, 0.04, 9]} c="#b99a6a" cast={false} />
+    {[-6, -3, 0, 3, 6].map((x) => <group key={x}><B p={[x, 0.6, 5.8]} s={[0.16, 1.2, 0.16]} c="#8a5a36" /></group>)}{[0.4, 0.9].map((y) => <B key={y} p={[0, y, 5.8]} s={[12.2, 0.1, 0.1]} c="#a06c42" />)}
+    {[-6, 6].map((x) => <group key={x}><B p={[x, 0.6, 0.2]} s={[0.16, 1.2, 0.16]} c="#8a5a36" /><B p={[x, 0.65, 3]} s={[0.1, 0.1, 5.8]} c="#a06c42" /></group>)}
+    <group position={[-5.2, 0, -3.4]}><B p={[0, 1.7, 0]} s={[5, 3.4, 3.6]} c="#b8452f" map={planksHD()} rep={[2, 1.4]} /><B p={[0, 3.9, 0]} s={[5.4, 0.14, 4.2]} r={[0, 0, 0]} c="#e8dcc4" /><mesh position={[0, 4.6, 0]} rotation={[0, Math.PI / 4, 0]} scale={[1.4, 0.56, 1]} material={mat("#6f5f78")} castShadow><coneGeometry args={[3.7, 3.2, 4]} /></mesh><B p={[0, 1.2, 1.82]} s={[1.9, 2.4, 0.1]} c="#e8dcc4" /><B p={[0, 1.2, 1.9]} s={[1.5, 2.2, 0.08]} c="#8a2f28" /></group>
+    {[[4.6, -3.2], [6.4, -2.4], [2.4, -4]].map(([x, z], i) => <group key={i} position={[x, 0, z]}><C p={[0, 0.5, 0]} rt={0.6} h={1} c="#e0c060" seg={16} /><C p={[0, 0.5, 0.01]} rt={0.62} h={0.1} c="#a8452f" seg={16} /></group>)}
+    {Array.from({ length: 12 }).map((_, i) => <Card key={i} p={[-30 + i * 5.2, 0, -14 - (i % 3) * 3]} t={arvore(i % 3)} h={5 + R(i) * 2} flip={i % 2 === 0} shadow={0.2} />)}
+    <Painted p={[0, 3.3, 6]} w={4.2} h={1.05} t={placa("FAZENDA DE RATOS", { w: 1024, h: 256, fundo: "#6a2f28" })} />{[-2, 2].map((x) => <C key={x} p={[x, 1.6, 6]} rt={0.09} h={3.2} c="#6d4128" />)}
+  </>
+);
+export const Bandeira: React.FC<{ p: V; h?: number; roll?: number }> = ({ p, h = 2.6, roll = 0 }) => <group position={p}><C p={[0, h / 2, 0]} rt={0.045} h={h} c="#5a3a30" /><S p={[0, h + 0.04, 0]} rad={0.08} c="#e0aa4f" detail={1} cast={false} /><Painted p={[0.62, h - 0.42, 0.02]} w={1.2} h={0.8} t={bandeira()} r={[0, 0, roll]} /></group>;
+
+// ---------------- EP03: vila em Bornéu, ceu ----------------
+export const VilaBorneu: React.FC<{ noite?: boolean }> = () => (
+  <>
+    <Sky stops={["#fbe3b0", "#a8dcc8", "#3f9ab8"]} /><Clouds />
+    <B p={[0, -0.25, -6]} s={[90, 0.5, 60]} map={grassHD()} rep={[20, 14]} c="#b8e07a" cast={false} />
+    {[-1, 0, 1].map((k) => <B key={k} p={[k * 7, 0.01, 0]} s={[6.5, 0.04, 5]} c="#7fc4a8" cast={false} />)}
+    <B p={[0, 0.02, 1.6]} s={[60, 0.04, 2]} c="#caa468" cast={false} />
+    {Array.from({ length: 22 }).map((_, i) => <Card key={i} p={[-38 + i * 3.6, 0, -13 - (i % 3) * 3]} t={i % 4 === 3 ? palmeira(i) : arvore(i % 3)} h={i % 4 === 3 ? 7 : 5.5 + R(i) * 2} flip={i % 2 === 0} shadow={0.2} />)}
+    {[-9.5, 8.5, -2.5].map((x, i) => <Card key={x} p={[x, 0, -7 - i]} t={cabana(i % 2)} h={4.3} shadow={0.3} />)}
+    {Array.from({ length: 16 }).map((_, i) => <Card key={i} p={[-9 + i * 1.2 + R(i) * 0.4, 0, -2.2 - (i % 3) * 0.8]} t={arroz(i % 3)} h={0.9} shadow={0.15} />)}
+  </>
+);
+export const Ceu: React.FC<{ topo?: string; base?: string }> = ({ topo = "#2f84d6", base = "#cfe8f6" }) => <><Sky stops={[base, "#8ec8ee", topo]} /><Clouds /></>;
