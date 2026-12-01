@@ -1,0 +1,21 @@
+﻿HISTÓRIAS ANIMADAS
+
+Cada pasta de episódio contém:
+  roteiro.md      cenas, falas, imagens, cuidados e fontes
+  narracao.txt    texto limpo para gravar
+  descricoes.txt  TikTok, Instagram e YouTube
+  audio\          coloque aqui narracao.wav ou narracao.mp3
+  renderizar.bat  renderiza o vídeo final na sua máquina
+
+Primeira vez nesta máquina:
+  1. Instalar o Node.js LTS e o ffmpeg.
+  2. Dar dois cliques em instalar.bat.
+
+Para cada episódio:
+  1. Gravar a narração e colocar na pasta do episódio ou em audio\.
+  2. Pedir a criação das cenas e legendas (feitas no tempo da narração).
+  3. Conferir os quadros de teste.
+  4. Dar dois cliques em renderizar.bat. O resultado sai em saida\final.mp4.
+
+Se trocar a narração, as cenas e legendas precisam ser sincronizadas de novo.
+Situação: EP01 com o visual novo, pronto para renderizar (rode o instalar.bat de novo). EP02 a EP05 ainda sem cenas.

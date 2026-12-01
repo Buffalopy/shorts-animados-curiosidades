@@ -1,0 +1,2 @@
+Coloque aqui a narracao (narracao.wav ou narracao.mp3).
+O renderizar.bat tambem encontra um arquivo .mpeg/.mp3/.wav na pasta do episodio.
