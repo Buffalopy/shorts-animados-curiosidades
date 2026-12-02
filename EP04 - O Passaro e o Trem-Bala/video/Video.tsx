@@ -4,7 +4,7 @@ import { AbsoluteFill, continueRender, delayRender, useCurrentFrame, useVideoCon
 import data from "./words.json";
 import { B, C, S, Card, Painted, Stage, DAY, INDOOR, Mood, V } from "../../motor/stage";
 import { simbolo, trem, montanha, coruja, seringa, computador, nariz, bum, placa, arroz, cartaz } from "../../motor/arte";
-import { Japao, Rio } from "../../motor/cenarios";
+import { Japao, Rio, Mesa } from "../../motor/cenarios";
 import { Faixa, Legenda, Seguir } from "../../motor/hud";
 import { Ave, Gente, clamp, ease, back, mix, R } from "../../motor/elenco";
 import type { Outfit } from "../../motor/base/toon";
@@ -34,17 +34,17 @@ const SHOTS: Shot[] = [
     set: (u, t) => <><Japao casas={false} /><Tunel x={3.2} /><Trem x={-8 + u * 6.5} v={0} /></> },
   // 3 empurra o ar
   { t: at(21), mood: DAY, cam: c([1, 1.6, 10.5], [1, 1.7, 9.5], [1, 1.6, -2], [1, 1.6, -2], { fov: 48, blur: 9 }),
-    set: (u, t) => <><Japao casas={false} /><Tunel x={3.4} /><Trem x={-3.6 + u * 2.6} v={0} />{[0, 1, 2, 3].map((i) => <Painted key={i} p={[-0.2 + u * 2.2 + i * 0.7, 1.1 + (i % 2) * 0.5, -0.9]} w={0.7} h={0.18} t={placa("", { w: 256, h: 64, fundo: "#bfe8ff" })} />)}</> },
+    set: (u, t) => <><Japao casas={false} /><Tunel x={3.4} /><Trem x={-3.6 + u * 2.6} v={0} /></> },
   // 4 estrondo na outra ponta
   { t: at(30), mood: DAY, shake: 1, cam: c([-2, 1.6, 9], [-1, 1.7, 8], [0, 2, -2], [0, 2, -2], { fov: 46, blur: 9 }),
     set: (u, t) => <><Japao /><Card p={[-0.6, 1.8, -0.6]} t={bum()} h={3 * back(u / 0.25)} shadow={0} roll={Math.sin(t * 30) * 0.03} /><Tunel x={-0.8} /></> },
   // 5 vizinhos reclamam
   { t: at(36), mood: DAY, cam: c([0, 1.7, 8.4], [0, 1.7, 7.4], [0, 1.9, 0], [0, 1.9, 0], { fov: 46, blur: 9 }),
-    set: (u, t) => <><Japao />{[0, 1, 2].map((i) => <group key={i}><Gente i={i} t={t} o={VIZ(i)} expr={i === 1 ? "shock" : "stern"} pulo={0.05} h={2.2} p={[-2.2 + i * 2.2, 0, 0.3 - (i % 2) * 0.5]} /><Painted p={[-2.2 + i * 2.2 + 0.6, 2.8 + Math.sin(t * 8 + i) * 0.05, 0.6]} w={0.9} h={0.9} t={simbolo("duvida")} r={[0, 0, 0.2 * Math.sin(t * 6 + i)]} /></group>)}</>,
+    set: (u, t) => <><Japao />{[0, 1, 2].map((i) => <Gente key={i} i={i} t={t} o={VIZ(i)} expr={i === 1 ? "shock" : "stern"} pulo={0.05} h={2.2} p={[-2.2 + i * 2.2, 0, 0.3 - (i % 2) * 0.5]} />)}</>,
     hud: (u, t) => <Faixa u={u - 0.1} texto="VIZINHOS REAGEM" cor="#ff8a65" y={250} /> },
   // 6 seringa
   { t: at(39), mood: INDOOR, cam: c([0, 1.8, 8], [0, 1.8, 6.8], [0, 1.8, 0], [0, 1.8, 0], { fov: 44, blur: 9 }),
-    set: (u, t) => <><Japao semTrilho casas={false} /><Card p={[0, 0.6, 0]} t={seringa(Math.max(0.15, 0.7 - 0.55 * ease((t - at(44)) / 3)))} h={2.6} shadow={0.2} /></>,
+    set: (u, t) => <><Japao semTrilho casas={false} /><Mesa p={[0, 0, 0]} w={4.6} /><Card p={[0, 1.27, 0.1]} t={seringa(Math.max(0.15, 0.7 - 0.55 * ease((t - at(44)) / 3)))} h={2.3} shadow={0.2} /></>,
     hud: (u, t) => <Faixa u={u - 0.1} texto="O AR É ESPREMIDO" y={250} /> },
   // 7 engenheiro Nakatsu
   { t: at(55), mood: DAY, cam: c([-1, 1.6, 8], [0.2, 1.7, 7], [0, 1.7, 0], [0, 1.7, 0], { fov: 44, blur: 9 }),
@@ -67,7 +67,7 @@ const SHOTS: Shot[] = [
     hud: (u, t) => t >= at(93) ? <Faixa u={t - at(93)} texto="PENAS DE CORUJA" sub="MENOS BARULHO" y={260} /> : null },
   // 12 testes: computador + formatos
   { t: at(103), mood: INDOOR, cam: c([0, 1.9, 8.2], [0, 1.9, 7.2], [0, 1.8, 0], [0, 1.8, 0], { fov: 46, blur: 9 }),
-    set: (u, t) => <><Japao semTrilho casas={false} /><Card p={[-1.8, 0, 0]} t={computador()} h={2.5} shadow={0.3} />{[0, 1, 2, 3].map((i) => <Card key={i} p={[0.9 + (i % 2) * 1.5, 0.4 + Math.floor(i / 2) * 1.2 + (u > 0.3 + i * 0.5 ? 0 : 5), 0.2]} t={nariz(i)} h={0.85} shadow={0.15} />)}</>,
+    set: (u, t) => <><Japao semTrilho casas={false} /><Mesa p={[0, 0, 0]} w={5.4} /><Card p={[-1.5, 1.27, 0.1]} t={computador()} h={2.1} shadow={0.3} />{[0, 1, 2, 3].map((i) => u > 0.3 + i * 0.5 && <Card key={i} p={[0.5 + (i % 2) * 1.5, 1.27 + Math.floor(i / 2) * 0.0, 0.05 + (i > 1 ? -0.45 : 0.2)]} t={nariz(i)} h={0.8} shadow={0.15} />)}</>,
     hud: (u, t) => t >= at(106) ? <Faixa u={t - at(106)} texto="VÁRIOS FORMATOS" y={260} /> : null },
   // 13 o que parecia o bico venceu
   { t: at(115), mood: DAY, cam: c([0, 1.8, 8], [0, 1.9, 7], [0, 1.8, 0], [0, 1.8, 0], { fov: 44, blur: 9 }),
@@ -83,7 +83,7 @@ const SHOTS: Shot[] = [
     hud: (u, t) => { const l = t >= at(137) ? ["MENOS ENERGIA", "#7cd992"] : t >= at(134) ? ["MENOS BARULHO", "#7cd992"] : t >= at(130) ? ["300 KM/H", "#ffd23f"] : ["NARIZ COMPRIDO", "#ffd23f"]; return <Faixa u={0.8} texto={l[0]} cor={l[1]} y={260} />; } },
   // 16 anos de engenharia
   { t: at(140), mood: INDOOR, cam: c([0, 1.7, 8], [0, 1.8, 7], [0, 1.7, 0], [0, 1.7, 0], { fov: 44, blur: 9 }),
-    set: (u, t) => <><Japao semTrilho casas={false} /><Gente i={1} t={t} o={ENG} expr="relief" h={2.5} p={[0, 0, 0]} />{[0, 1, 2, 3].map((i) => <Painted key={i} p={[1.0 + (i % 2) * 0.5, 0.25 + i * 0.28, 0.5]} w={1.1} h={0.28} t={placa("PLANTA " + (i + 1), { w: 400, h: 100, fundo: "#2a5a8a" })} r={[0, 0, (i % 2 ? 1 : -1) * 0.05]} />)}</> },
+    set: (u, t) => <><Japao semTrilho casas={false} /><Gente i={1} t={t} o={ENG} expr="relief" h={2.5} p={[-0.8, 0, 0]} /><Mesa p={[1.6, 0, 0.3]} w={2.4} />{[0, 1, 2].map((i) => <Painted key={i} p={[1.6 + (i - 1) * 0.55, 1.5, 0.75]} w={0.7} h={0.5} t={placa("PLANTA " + (i + 1), { w: 400, h: 100, fundo: "#2a5a8a" })} r={[-0.5, 0, (i - 1) * 0.1]} />)}</> },
   // 17 a resposta estava pescando no rio + pergunta
   { t: at(146), mood: DAY, cam: c([0, 1.5, 7.4], [0, 1.6, 6.4], [0, 1.5, 0], [0, 1.5, 0], { fov: 44, blur: 9 }),
     set: (u, t) => <><Rio /><Ave p={[0, 0, 0]} t={t} h={2.6} humor="feliz" peixe={t % 4 > 2} /></>,

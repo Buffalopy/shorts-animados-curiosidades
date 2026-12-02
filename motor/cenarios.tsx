@@ -1,7 +1,7 @@
 import React from "react";
 import * as THREE from "three";
 import { B, C, S, Card, Painted, Sky, mat, V, art } from "./stage";
-import { cartaz, placa, arvore, moita, palmeira, cabana, arroz, montanha, casa, trem } from "./arte";
+import { cartaz, placa, arvore, moita, palmeira, cabana, arroz, montanha, casa, trem, colina, bananeira } from "./arte";
 import { brick, cobbleHD, facadeHD, grassHD, planksHD, roofHD, stoneHD, cloudHD, ctex } from "./base/paint";
 
 export const NOITE = { sun: [-8, 5, 6] as V, lit: [0.62, 0.58, 0.92] as V, shade: [0.1, 0.09, 0.27] as V, lift: [0.02, 0.025, 0.1] as V, fog: "#34306a", fogNear: 10, fogFar: 60 };
@@ -235,17 +235,26 @@ export const Fazenda: React.FC = () => (
 export const Bandeira: React.FC<{ p: V; h?: number; roll?: number }> = ({ p, h = 2.6, roll = 0 }) => <group position={p}><C p={[0, h / 2, 0]} rt={0.045} h={h} c="#5a3a30" /><S p={[0, h + 0.04, 0]} rad={0.08} c="#e0aa4f" detail={1} cast={false} /><Painted p={[0.62, h - 0.42, 0.02]} w={1.2} h={0.8} t={bandeira()} r={[0, 0, roll]} /></group>;
 
 // ---------------- EP03: vila em Bornéu, ceu ----------------
-export const VilaBorneu: React.FC<{ noite?: boolean }> = () => (
-  <>
-    <Sky stops={["#fbe3b0", "#a8dcc8", "#3f9ab8"]} /><Clouds />
-    <B p={[0, -0.25, -6]} s={[90, 0.5, 60]} map={grassHD()} rep={[20, 14]} c="#b8e07a" cast={false} />
-    {[-1, 0, 1].map((k) => <B key={k} p={[k * 7, 0.01, 0]} s={[6.5, 0.04, 5]} c="#7fc4a8" cast={false} />)}
-    <B p={[0, 0.02, 1.6]} s={[60, 0.04, 2]} c="#caa468" cast={false} />
-    {Array.from({ length: 22 }).map((_, i) => <Card key={i} p={[-38 + i * 3.6, 0, -13 - (i % 3) * 3]} t={i % 4 === 3 ? palmeira(i) : arvore(i % 3)} h={i % 4 === 3 ? 7 : 5.5 + R(i) * 2} flip={i % 2 === 0} shadow={0.2} />)}
-    {[-9.5, 8.5, -2.5].map((x, i) => <Card key={x} p={[x, 0, -7 - i]} t={cabana(i % 2)} h={4.3} shadow={0.3} />)}
-    {Array.from({ length: 16 }).map((_, i) => <Card key={i} p={[-9 + i * 1.2 + R(i) * 0.4, 0, -2.2 - (i % 3) * 0.8]} t={arroz(i % 3)} h={0.9} shadow={0.15} />)}
-  </>
-);
+export const VilaBorneu: React.FC<{ noite?: boolean }> = () => {
+  const terr = [0, 1, 2];
+  return (
+    <>
+      <Sky stops={["#fff1c9", "#a8dcc8", "#3f9ab8"]} /><Clouds />
+      {[[-34, 0], [-2, 1], [32, 2], [60, 0]].map(([x, v], i) => <Card key={i} p={[x, 0, -52 - (i % 2) * 6]} t={colina(v)} h={22 + (i % 2) * 6} shadow={0} />)}
+      {[[-22, 1], [14, 2], [44, 1]].map(([x, v], i) => <Card key={i} p={[x, 0, -36 - (i % 2) * 4]} t={colina(v)} h={13} shadow={0} />)}
+      <B p={[0, -0.25, -12]} s={[110, 0.5, 70]} map={grassHD()} rep={[26, 16]} c="#97c765" cast={false} />
+      {terr.map((k) => <group key={k}><B p={[0, 0.25 + k * 0.42, -8.6 - k * 2.6]} s={[70, 0.5 + k * 0.84, 2.3]} c={["#a98a58", "#9c7e50", "#8f7448"][k]} /><B p={[0, 0.52 + k * 0.84, -8.6 - k * 2.6]} s={[69, 0.05, 1.9]} c="#79c8c0" cast={false} />
+        {Array.from({ length: 34 }).map((_, i) => <Card key={i} p={[-34 + i * 2.05 + (k % 2) * 0.8, 0.54 + k * 0.84, -8.6 - k * 2.6 + (i % 2) * 0.25]} t={arroz((i + k) % 3)} h={1.15} shadow={0.05} />)}</group>)}
+      {[[-12, 0], [11, 1]].map(([x, v], i) => <group key={i}><Card p={[x, 2.1, -15.5]} t={cabana(v)} h={4.6} shadow={0.3} /><B p={[x - 1.6, 1.3, -14.8]} s={[0.06, 2.4, 0.06]} c="#5a3a20" /></group>)}
+      {Array.from({ length: 26 }).map((_, i) => { const x = -44 + i * 3.6 + R(i) * 1.2; const k = i % 4; return <Card key={i} p={[x, 0, -22 - (i % 3) * 2.6]} t={k === 3 ? palmeira(i) : k === 2 ? bananeira(i % 2) : arvore(i % 3)} h={k === 3 ? 7.5 : k === 2 ? 5 : 5.5 + R(i) * 2.2} flip={i % 2 === 0} shadow={0.2} />; })}
+      {[-9, 9.5].map((x, i) => <Card key={x} p={[x, 0, -3.3]} t={cabana(i)} h={4.1} shadow={0.35} />)}
+      <B p={[0, 0.02, 1.8]} s={[70, 0.04, 2.6]} map={cobbleHD()} rep={[30, 1]} c="#c9a368" cast={false} />{Array.from({ length: 22 }).map((_, i) => <Card key={"f" + i} p={[-16 + i * 1.5 + R(i) * 0.6, 0, 3.4 + (i % 3) * 0.7]} t={i % 5 === 0 ? moita(i % 3) : arroz(i % 3)} h={i % 5 === 0 ? 1.1 : 1.0} shadow={0.1} />)}<B p={[0, 0.03, -0.6]} s={[70, 0.03, 2.3]} c="#9fcc66" cast={false} />
+      {[-7, -5.3, 5.2, 7.2].map((x, i) => <Card key={x} p={[x, 0, -1.4 - (i % 2) * 0.5]} t={moita(i % 3)} h={1.5} shadow={0.35} foot={0.1} />)}
+      {Array.from({ length: 26 }).map((_, i) => <S key={i} p={[-9 + R(i) * 18, 0.07, -0.9 - R(i + 4) * 1.4]} rad={0.07} c={["#ff6a7a", "#ffd23f", "#fff", "#c58bf0"][i % 4]} cast={false} />)}
+      {[-1, 1].map((sd) => <group key={sd}>{Array.from({ length: 6 }).map((_, i) => <B key={i} p={[sd * (3.4 + i * 1.2), 0.5, -2.7]} s={[0.12, 1, 0.12]} c="#8a5a36" />)}<B p={[sd * 6.3, 0.75, -2.7]} s={[6, 0.08, 0.08]} c="#a06c42" /><B p={[sd * 6.3, 0.4, -2.7]} s={[6, 0.08, 0.08]} c="#a06c42" /></group>)}
+    </>
+  );
+};
 export const Ceu: React.FC<{ topo?: string; base?: string }> = ({ topo = "#2f84d6", base = "#cfe8f6" }) => <><Sky stops={[base, "#8ec8ee", topo]} /><Clouds /></>;
 
 // ---------------- EP04: Japao, linha do trem, rio ----------------
@@ -254,7 +263,7 @@ export const Japao: React.FC<{ casas?: boolean; semTrilho?: boolean }> = ({ casa
     <Sky stops={["#fff0cc", "#a8dcf0", "#4a9ae0"]} /><Clouds />
     <mesh position={[0, 6, -70]}><coneGeometry args={[34, 30, 4]} /><meshBasicMaterial color="#8aa0d0" fog={false} /></mesh>
     <mesh position={[0, 17, -69]}><coneGeometry args={[11, 8, 4]} /><meshBasicMaterial color="#f6f8ff" fog={false} /></mesh>
-    <B p={[0, -0.25, -8]} s={[90, 0.5, 60]} map={grassHD()} rep={[20, 14]} c="#b8e07a" cast={false} />
+    <B p={[0, -0.25, -8]} s={[90, 0.5, 60]} map={grassHD()} rep={[20, 14]} c="#97c765" cast={false} />
     {!semTrilho && <><B p={[0, 0.04, -2.2]} s={[80, 0.1, 2.2]} c="#8d8a92" cast={false} /><B p={[0, 0.13, -2.55]} s={[80, 0.06, 0.1]} c="#c8ccd6" cast={false} /><B p={[0, 0.13, -1.85]} s={[80, 0.06, 0.1]} c="#c8ccd6" cast={false} />{Array.from({ length: 40 }).map((_, i) => <B key={i} p={[-30 + i * 1.6, 0.09, -2.2]} s={[0.3, 0.05, 1.7]} c="#6a5a4a" cast={false} />)}</>}
     {casas && [-9, -4.5, 6, 10.5].map((x, i) => <Card key={x} p={[x, 0, -6.5 - (i % 2)]} t={casa(i % 2)} h={3.2} shadow={0.3} />)}
     {Array.from({ length: 20 }).map((_, i) => <Card key={i} p={[-38 + i * 4, 0, -12 - (i % 3) * 2.5]} t={arvore(i % 3)} h={5 + R(i) * 2} flip={i % 2 === 0} shadow={0.2} />)}

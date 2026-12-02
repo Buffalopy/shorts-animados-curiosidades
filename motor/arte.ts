@@ -116,35 +116,35 @@ export const simbolo = (tipo: "coracao" | "lampada" | "fumaca" | "duvida") => ar
 
 // ---------------- EP02: ratos, rabos, moeda, saco, palmeira ----------------
 export type RatoOpts = { rabo?: boolean; humor?: "tedio" | "feliz" | "susto"; pisca?: boolean; braco?: 0 | 1 | 2; festa?: boolean; maleta?: boolean };
-export const rato = (o: RatoOpts = {}) => art("rato" + JSON.stringify(o), 900, 900, 1.25, (p) => {
-  const { rabo = true, humor = "tedio", pisca = false, braco = 0, festa = false } = o, L = -2.2, c = "#a99c92", s = "#5f5468", pink = "#eba9b4";
-  const part = (pts: P2[], base = c, R = 250, w = 14) => { const q = spline(pts); p.shadedFill(q, base, s, L, R, 0.4, 0.75, 1.3); p.inkRing(q, w, 1.1, 0.5); return q; };
-  if (rabo) p.line([[620, 800], [735, 868], [835, 800], [858, 700], [800, 625]], pink, 20);
-  for (const x of [392, 522]) p.ell(x, 858, 52, 25, "#dcbcae", 9);
-  const corpo = part([[330, 520], [420, 468], [560, 478], [648, 560], [676, 690], [646, 810], [545, 858], [420, 858], [338, 800], [298, 680]], c, 330, 15);
-  p.clip(corpo, () => { p.ell(470, 705, 102, 128, "#efe2cf", 0); for (let i = 0; i < 40; i++) p.ell(330 + ((i * 97) % 330), 500 + ((i * 53) % 330), 3, 2, "#85797f", 0); });
-  if (!rabo) { p.poly([[612, 752], [694, 770], [680, 812], [598, 794]], "#f4d3a4", 6); p.dot(625, 776, 3.5, "#c79a68"); p.dot(648, 781, 3.5, "#c79a68"); p.dot(671, 786, 3.5, "#c79a68"); p.stroke([[640, 764], [632, 802]], 3, "#d8b585"); }
-  p.line([[352, 545], [318, 640], [336, 722]], c, 26); p.ell(338, 730, 23, 20, pink, 7);
-  const arm: P2[][] = [[[630, 560], [668, 650], [650, 728]], [[630, 560], [722, 566], [770, 500]], [[630, 560], [724, 505], [772, 395]]];
-  p.line(arm[braco], c, 26); const h = arm[braco][2]; p.ell(h[0], h[1], 24, 21, pink, 7);
-  if (o.maleta) { p.poly([[610, 705], [715, 705], [715, 790], [610, 790]], "#8a5a3a", 9); p.stroke([[640, 705], [640, 680], [685, 680], [685, 705]], 8); }
-  p.ell(352, 182, 80, 94, c, 13, 0, 360, -18); p.ell(354, 194, 45, 60, pink, 0, 0, 360, -18); p.ell(592, 195, 74, 90, c, 13, 0, 360, 18); p.ell(590, 205, 42, 56, pink, 0, 0, 360, 18);
-  const head = part([[190, 400], [260, 300], [350, 212], [470, 176], [580, 216], [650, 310], [640, 420], [560, 500], [430, 520], [300, 490], [225, 450]], c, 260, 15);
-  p.clip(head, () => { p.ell(330, 470, 38, 21, "rgba(235,120,140,.5)", 0); });
-  if (festa) { const cone: P2[] = [[395, 205], [505, 205], [452, 20]]; p.poly(cone, "#ff5d9a", 11); p.clip(cone, () => { for (const y of [70, 120, 170]) p.stroke([[380, y], [520, y + 20]], 16, "#ffd23f"); }); p.dot(452, 22, 20, "#ffd23f"); p.ell(452, 22, 20, 20, null, 8); }
-  const eye = (x: number, y: number) => {
-    if (pisca || humor === "feliz") { p.arc(x, y + 10, 38, 28, 200, 340, 13); return; }
-    if (humor === "susto") { p.ell(x, y, 47, 49, "#fff", 10); p.dot(x - 6, y + 4, 9); return; }
-    p.ell(x, y, 41, 38, "#fff", 10); p.dot(x - 9, y + 9, 16); p.poly([[x - 47, y - 3], [x - 38, y - 40], [x, y - 49], [x + 40, y - 38], [x + 47, y - 3]], "#9a8f98", 9);
+export const rato = (o: RatoOpts = {}) => art("rato2" + JSON.stringify(o), 1100, 900, 1.8, (p) => {
+  const { rabo = true, humor = "tedio", pisca = false, braco = 0, festa = false } = o, L = -2.2, c = "#a79a92", s = "#5a4f66", far = "#7d7078", pink = "#eba9b4", belly = "#efe3d2";
+  const part = (pts: P2[], base = c, R = 260, w = 15) => { const q = spline(pts); p.shadedFill(q, base, s, L, R, 0.4, 0.75, 1.3); p.inkRing(q, w, 1.1, 0.5); return q; };
+  const leg = (x: number, y: number, base: string, lift = false) => {
+    if (lift) { p.line([[x, y], [x - 42, y + 80], [x - 98, y + 62]], base, 38); p.ell(x - 108, y + 58, 28, 24, pink, 8); return; }
+    part([[x - 40, y], [x + 40, y], [x + 34, 790], [x + 40, 845], [x, 862], [x - 40, 845], [x - 32, 780]], base, 150, 13);
+    for (const d of [-20, 0, 20]) p.ell(x + d, 846, 9, 11, "#f4d3d6", 5, 180, 360);
   };
-  eye(400, 335); eye(535, 330);
-  p.stroke(humor === "susto" ? [[360, 262], [440, 248]] : [[356, 286], [446, 292]], 11); p.stroke(humor === "susto" ? [[500, 245], [575, 262]] : [[492, 286], [575, 276]], 11);
-  p.ell(205, 418, 27, 22, pink, 9); p.ell(200, 412, 8, 6, "#fff", 0);
-  p.stroke([[236, 440], [105, 414]], 5); p.stroke([[238, 455], [98, 474]], 5); p.stroke([[242, 428], [128, 362]], 5);
-  if (humor === "susto") p.ell(265, 505, 30, 36, "#5a1e28", 10);
-  else if (humor === "feliz") { p.ell(268, 492, 50, 36, "#5a1e28", 10, 0, 180, 0); p.ell(268, 506, 26, 12, "#e86e78", 0); }
-  else p.arc(268, 480, 52, 24, 25, 150, 9);
-  p.poly([[240, 468], [264, 468], [264, 500], [240, 500]], "#fff", 6); p.stroke([[252, 470], [252, 498]], 3);
+  if (rabo) { p.line([[910, 700], [1010, 760], [1060, 690], [1010, 590], [1050, 500]], pink, 17); p.stroke([[930, 706], [1000, 750]], 4, "#fff7"); }
+  leg(470, 700, far); leg(840, 705, far);
+  const corpo = part([[360, 590], [470, 480], [690, 450], [860, 500], [945, 620], [895, 770], [700, 815], [500, 805], [385, 735], [335, 660]], c, 420, 16);
+  p.clip(corpo, () => { p.ell(620, 790, 260, 110, belly, 0); p.ell(640, 800, 300, 40, "rgba(80,60,90,.25)", 0); for (let i = 0; i < 70; i++) p.ell(380 + ((i * 131) % 560), 480 + ((i * 71) % 260), 3 + (i % 3), 2, "#8d8089", 0); p.arc(820, 620, 120, 150, 100, 240, 6, "#6a5e72"); });
+  if (!rabo) { p.poly([[900, 640], [985, 660], [972, 712], [888, 694]], "#f4d3a4", 7); p.dot(915, 664, 4, "#c79a68"); p.dot(940, 670, 4, "#c79a68"); p.dot(965, 676, 4, "#c79a68"); p.stroke([[930, 648], [920, 700]], 3, "#d8b585"); }
+  if (o.maleta) { p.poly([[300, 735], [420, 735], [420, 835], [300, 835]], "#8a5a3a", 10); p.stroke([[335, 735], [335, 705], [385, 705], [385, 735]], 8); p.poly([[300, 780], [420, 780], [420, 792], [300, 792]], "#d6a86a", 0); }
+  leg(560, 720, c); leg(770, 725, c);
+  const orelhaF = part([[330, 480], [300, 380], [345, 335], [405, 390], [420, 470]], far, 100, 13);
+  if (festa) { const cone: P2[] = [[270, 450], [370, 450], [320, 300]]; p.poly(cone, "#ff5d9a", 10); p.clip(cone, () => { for (const y of [345, 385, 425]) p.stroke([[260, y], [380, y + 16]], 14, "#ffd23f"); }); p.dot(320, 300, 17, "#ffd23f"); }
+  const cabeca = part([[60, 668], [120, 600], [210, 520], [330, 482], [440, 530], [470, 640], [430, 740], [330, 790], [220, 770], [120, 720]], c, 300, 16);
+  p.clip(cabeca, () => { p.ell(160, 700, 110, 70, belly, 0); p.ell(300, 700, 70, 40, "rgba(235,120,140,.45)", 0); });
+  const orelha = part([[345, 520], [330, 400], [395, 355], [470, 410], [465, 515]], c, 110, 14); p.clip(orelha, () => p.poly(spline([[365, 505], [355, 420], [400, 385], [445, 425], [445, 500]]), "#e79aa6", 6));
+  if (humor === "susto") { p.ell(250, 640, 40, 44, "#fff", 10); p.dot(244, 646, 10); }
+  else if (pisca || humor === "feliz") p.arc(250, 645, 38, 28, 200, 340, 12);
+  else { p.ell(250, 645, 36, 33, "#fff", 10); p.dot(240, 652, 14); p.poly([[208, 640], [214, 612], [250, 604], [288, 614], [292, 642]], "#9a8f98", 8); }
+  p.stroke(humor === "susto" ? [[212, 580], [290, 566]] : [[210, 604], [292, 612]], 10);
+  p.ell(66, 672, 17, 15, "#d9788a", 8);
+  p.stroke([[110, 710], [28, 690]], 4); p.stroke([[112, 724], [24, 738]], 4); p.stroke([[118, 698], [48, 654]], 4);
+  if (humor === "susto") p.ell(142, 745, 22, 18, "#5a1e28", 8); else if (humor === "feliz") p.arc(145, 725, 52, 34, 40, 150, 9);
+  else { p.arc(140, 738, 52, 22, 25, 150, 8); p.poly([[132, 746], [150, 746], [150, 774], [132, 774]], "#fff", 5); }
+  if (braco) leg(430, 700, c, true);
 });
 /** pilha de rabos (cartunesca, sem sangue): fios rosados num monte, alguns amarrados */
 export const rabos = (v = 0) => art("rabos" + v, 800, 520, 1.1, (p) => {
@@ -192,36 +192,39 @@ export const tesoura = () => art("tesoura", 500, 400, 1.3, (p) => {
 
 // ---------------- EP03: gato, paraquedas, mosquito, DDT, tigela, aviao, jornal, arroz, cabana ----------------
 export type GatoOpts = { humor?: "tedio" | "feliz" | "susto" | "espirro"; pisca?: boolean; braco?: 0 | 1 | 2; arnes?: boolean; sombra?: boolean };
-export const gato = (o: GatoOpts = {}) => art("gato" + JSON.stringify(o), 900, 900, 1.25, (p) => {
-  const { humor = "tedio", pisca = false, braco = 0, arnes = false } = o, L = -2.2, c = "#eaa24f", s = "#a55a35", pink = "#f2a0a8", stripe = "#c8702c";
-  const part = (pts: P2[], base = c, R = 250, w = 14) => { const q = spline(pts); p.shadedFill(q, base, s, L, R, 0.4, 0.75, 1.3); p.inkRing(q, w, 1.1, 0.5); return q; };
-  p.line([[640, 800], [760, 770], [806, 650], [770, 520], [800, 430]], c, 36); for (const [x, y] of [[790, 700], [800, 610], [782, 530]] as P2[]) p.stroke([[x - 20, y - 6], [x + 22, y + 8]], 8, stripe);
-  for (const x of [392, 522]) p.ell(x, 858, 54, 25, "#fff1d8", 9);
-  const corpo = part([[330, 520], [420, 468], [560, 478], [648, 560], [676, 690], [646, 810], [545, 858], [420, 858], [338, 800], [298, 680]], c, 330, 15);
-  p.clip(corpo, () => { p.ell(470, 715, 100, 126, "#fff1d8", 0); for (const y of [540, 600, 660]) { p.stroke([[300, y], [360, y + 14]], 9, stripe); p.stroke([[650, y], [600, y + 14]], 9, stripe); } });
-  if (arnes) { p.band([[395, 480], [470, 620], [560, 760]], "#2a4a7a", 16, 5); p.band([[590, 480], [500, 620], [420, 760]], "#2a4a7a", 16, 5); p.dot(480, 620, 18, "#e0aa4f"); }
-  p.line([[352, 545], [318, 640], [336, 722]], c, 28); p.ell(338, 730, 24, 21, "#fff1d8", 7);
-  const arm: P2[][] = [[[630, 560], [668, 650], [650, 728]], [[630, 560], [722, 566], [770, 500]], [[630, 560], [724, 505], [772, 395]]];
-  p.line(arm[braco], c, 28); const h = arm[braco][2]; p.ell(h[0], h[1], 25, 22, "#fff1d8", 7);
-  p.poly([[250, 260], [270, 70], [390, 190]], c, 13); p.poly([[272, 150], [276, 100], [336, 190]], pink, 0);
-  p.poly([[620, 190], [690, 70], [700, 270]], c, 13); p.poly([[650, 190], [684, 118], [690, 250]], pink, 0);
-  const head = part([[190, 400], [250, 290], [350, 212], [470, 186], [590, 214], [680, 300], [690, 420], [600, 500], [440, 530], [290, 500], [220, 450]], c, 270, 15);
-  p.clip(head, () => { for (const x of [420, 470, 520]) p.stroke([[x, 190], [x + 6, 250]], 9, stripe); p.stroke([[190, 372], [250, 360]], 8, stripe); p.ell(330, 478, 40, 22, "rgba(240,110,120,.45)", 0); p.ell(560, 480, 36, 20, "rgba(240,110,120,.4)", 0); });
-  const eye = (x: number, y: number) => {
-    if (pisca || humor === "feliz") { p.arc(x, y + 10, 38, 28, 200, 340, 13); return; }
-    if (humor === "espirro") { p.stroke([[x - 36, y + 6], [x + 36, y - 6]], 13); return; }
-    if (humor === "susto") { p.ell(x, y, 46, 50, "#fff", 10); p.ell(x - 4, y + 2, 9, 30, "#2a1a10", 0); return; }
-    p.ell(x, y, 42, 40, "#cfe86a", 10); p.ell(x - 8, y + 6, 11, 31, "#2a1a10", 0); p.poly([[x - 48, y - 3], [x - 38, y - 40], [x, y - 50], [x + 40, y - 38], [x + 48, y - 3]], "#d6903f", 9);
+export const gato = (o: GatoOpts = {}) => art("gato2" + JSON.stringify(o), 1100, 900, 1.8, (p) => {
+  const { humor = "tedio", pisca = false, braco = 0, arnes = false } = o, L = -2.2, c = "#eba44f", s = "#a85b36", far = "#c98336", belly = "#fff1d8", stripe = "#c8702c", pink = "#f2a0a8";
+  const part = (pts: P2[], base = c, R = 260, w = 15) => { const q = spline(pts); p.shadedFill(q, base, s, L, R, 0.4, 0.75, 1.3); p.inkRing(q, w, 1.1, 0.5); return q; };
+  const leg = (x: number, y: number, base: string, lift = false) => {
+    if (lift) { p.line([[x, y], [x - 58, y + 70], [x - 112, y + 20]], base, 42); p.ell(x - 122, y + 14, 31, 27, belly, 8); return; }
+    part([[x - 40, y], [x + 40, y], [x + 32, 760], [x + 40, 845], [x, 862], [x - 40, 845], [x - 30, 745]], base, 190, 14);
+    for (const d of [-18, 0, 18]) p.arc(x + d, 848, 10, 12, 180, 360, 5); p.stroke([[x - 36, 780], [x + 36, 776]], 6, stripe);
   };
-  eye(400, 345); eye(552, 340);
-  p.stroke(humor === "susto" ? [[360, 270], [440, 252]] : [[356, 292], [448, 298]], 11); p.stroke(humor === "susto" ? [[510, 250], [588, 268]] : [[510, 292], [596, 282]], 11);
-  p.poly([[250, 425], [296, 425], [273, 452]], pink, 8);
-  p.stroke([[273, 452], [273, 478]], 5);
-  if (humor === "espirro") { p.ell(285, 520, 40, 44, "#5a1e28", 10); p.ell(285, 535, 24, 18, "#e86e78", 0); }
-  else if (humor === "feliz") { p.ell(285, 510, 52, 38, "#5a1e28", 10, 0, 180, 0); p.ell(285, 524, 28, 12, "#e86e78", 0); }
-  else if (humor === "susto") p.ell(285, 520, 26, 34, "#5a1e28", 10);
-  else { p.arc(250, 478, 30, 22, 20, 160, 8); p.arc(300, 478, 30, 22, 20, 160, 8); }
-  p.stroke([[220, 445], [95, 420]], 5); p.stroke([[222, 462], [90, 484]], 5); p.stroke([[226, 430], [112, 372]], 5);
+  p.line([[920, 560], [1030, 520], [1062, 400], [1010, 290], [1040, 200]], c, 40); for (const [x, y] of [[1040, 470], [1060, 400], [1034, 320]] as P2[]) p.stroke([[x - 22, y - 4], [x + 24, y + 6]], 9, stripe);
+  leg(480, 640, far); leg(850, 645, far);
+  const corpo = part([[390, 500], [520, 410], [740, 400], [900, 470], [950, 600], [900, 730], [700, 770], [520, 760], [410, 700], [360, 600]], c, 420, 16);
+  p.clip(corpo, () => { p.ell(640, 760, 250, 110, belly, 0); for (const x of [520, 600, 680, 760, 840]) { p.stroke([[x, 410], [x + 14, 490]], 11, stripe); p.stroke([[x - 20, 470], [x - 10, 520]], 8, stripe); } p.ell(640, 770, 300, 40, "rgba(120,60,40,.25)", 0); });
+  if (arnes) { p.band([[560, 405], [620, 600], [680, 770]], "#2a4a7a", 24, 6); p.band([[760, 405], [720, 600], [690, 770]], "#2a4a7a", 24, 6); p.dot(700, 410, 20, "#e0aa4f"); p.ell(700, 410, 20, 20, null, 6); p.stroke([[560, 405], [700, 120]], 6); p.stroke([[760, 405], [700, 120]], 6); }
+  leg(570, 650, c); leg(780, 655, c);
+  p.poly([[330, 360], [305, 220], [415, 300]], far, 13); p.poly([[310, 330], [312, 260], [372, 310]], pink, 0);
+  const cabeca = part([[430, 470], [420, 380], [350, 310], [250, 290], [140, 320], [80, 400], [90, 500], [170, 570], [290, 590], [400, 550]], c, 290, 16);
+  p.clip(cabeca, () => { for (const x of [250, 290, 330]) p.stroke([[x, 292], [x + 8, 360]], 10, stripe); p.stroke([[420, 430], [350, 440]], 9, stripe); p.stroke([[410, 480], [340, 480]], 9, stripe); p.ell(150, 515, 100, 66, belly, 0); p.ell(340, 520, 46, 26, "rgba(240,110,120,.4)", 0); });
+  p.poly([[395, 380], [440, 215], [310, 330]], c, 13); p.poly([[388, 360], [425, 262], [345, 335]], pink, 0);
+  const eye = (x: number, y: number) => {
+    if (humor === "espirro") { p.stroke([[x - 34, y + 6], [x + 34, y - 8]], 12); return; }
+    if (pisca || humor === "feliz") { p.arc(x, y + 8, 38, 28, 200, 340, 12); return; }
+    if (humor === "susto") { p.ell(x, y, 42, 46, "#fff", 10); p.ell(x - 4, y + 2, 7, 26, "#2a1a10", 0); return; }
+    p.ell(x, y, 40, 36, "#cfe86a", 10); p.ell(x - 8, y + 4, 10, 29, "#2a1a10", 0); p.poly([[x - 46, y - 2], [x - 36, y - 36], [x, y - 46], [x + 38, y - 34], [x + 46, y - 2]], "#d6903f", 8);
+  };
+  eye(225, 418);
+  p.stroke(humor === "susto" ? [[180, 360], [262, 350]] : [[184, 380], [268, 390]], 10);
+  p.poly([[86, 470], [130, 470], [108, 500]], pink, 7); p.stroke([[108, 500], [108, 522]], 5);
+  if (humor === "espirro") { p.ell(124, 556, 34, 36, "#5a1e28", 9); p.ell(124, 568, 20, 14, "#e86e78", 0); }
+  else if (humor === "feliz") { p.ell(126, 540, 44, 32, "#5a1e28", 9, 0, 180, 0); p.ell(126, 552, 24, 11, "#e86e78", 0); }
+  else if (humor === "susto") p.ell(124, 548, 22, 30, "#5a1e28", 9);
+  else { p.arc(100, 526, 30, 20, 20, 160, 7); p.arc(150, 526, 30, 20, 20, 160, 7); }
+  p.stroke([[100, 505], [10, 488]], 4); p.stroke([[100, 520], [5, 540]], 4); p.stroke([[104, 492], [30, 440]], 4);
+  if (braco) leg(500, 640, c, true);
 });
 export const paraq = (v = 0) => art("paraq" + v, 1000, 800, 1, (p) => {
   const cols = v ? ["#f4efe2", "#2a4ba8"] : ["#e8453c", "#f4efe2"];
@@ -347,9 +350,9 @@ export const nariz = (v = 0) => art("nariz" + v, 700, 340, 1.1, (p) => {
   const shapes: P2[][] = [[[90, 280], [90, 90], [380, 80], [560, 150], [640, 270]], [[90, 280], [90, 90], [380, 80], [520, 120], [660, 250], [680, 280]], [[90, 280], [90, 90], [380, 80], [440, 170], [450, 280]], [[90, 280], [90, 90], [360, 80], [560, 90], [690, 120], [690, 160], [600, 280]]];
   const q = spline([...shapes[v % 4], [400, 292]], 8); p.shadedFill(q, "#f2f5fa", "#8e9ab4", -2.2, 560, 0.4, 0.75, 1.3); p.inkRing(q, 14, 1.1, 0.5); p.clip(q, () => p.band([[80, 220], [700, 220]], "#2a4ba8", 24, 5));
 });
-export const bum = () => art("bum", 700, 600, 1.2, (p) => {
+export const bum = (txt = "BUM!") => art("bum" + txt, 700, 600, 1.2, (p) => {
   const pts: P2[] = []; for (let i = 0; i < 24; i++) { const a = (i / 24) * 6.283, r = i % 2 ? 150 : 285; pts.push([350 + Math.cos(a) * r * 1.15, 300 + Math.sin(a) * r * 0.95]); }
-  p.poly(pts, "#ffd23f", 16); const g = p.g; g.font = "900 190px Impact, 'Arial Black', sans-serif"; g.textAlign = "center"; g.lineWidth = 22; g.strokeStyle = INK; g.strokeText("BUM!", 350, 360); g.fillStyle = "#e8352f"; g.fillText("BUM!", 350, 360);
+  p.poly(pts, "#ffd23f", 16); const g = p.g; g.font = "900 190px Impact, 'Arial Black', sans-serif"; g.textAlign = "center"; g.lineWidth = 22; g.strokeStyle = INK; g.font = `900 ${txt.length > 5 ? 120 : 190}px Impact, 'Arial Black', sans-serif`; g.strokeText(txt, 350, 360); g.fillStyle = "#e8352f"; g.fillText(txt, 350, 360);
 });
 export const casa = (v = 0) => art("casaj" + v, 900, 800, 1.1, (p) => {
   p.poly([[110, 330], [790, 330], [790, 740], [110, 740]], v ? "#e8dcc0" : "#f2e8d0", 14);
@@ -358,4 +361,18 @@ export const casa = (v = 0) => art("casaj" + v, 900, 800, 1.1, (p) => {
   p.poly([[390, 560], [510, 560], [510, 740], [390, 740]], "#7a5a3a", 10);
   p.poly([[40, 340], [200, 190], [700, 190], [860, 340], [800, 350], [670, 240], [230, 240], [100, 350]], v ? "#5a6a8a" : "#4a5a78", 15);
   p.poly([[200, 190], [700, 190], [670, 240], [230, 240]], "#2f3a58", 9);
+});
+
+export const colina = (v = 0) => art("colina" + v, 1600, 520, 1, (p) => {
+  const r = rs(70 + v * 13), tone = [["#6cbf5a", "#2f7a52"], ["#58ad62", "#256a58"], ["#7ec968", "#38855a"]][v % 3];
+  const q = spline([[0, 520], [60, 380], [300, 250], [560, 170], [820, 120], [1060, 190], [1320, 270], [1560, 380], [1600, 520]], 10);
+  p.shadedFill(q, tone[0], tone[1], -2.2, 900, 0.4, 0.75, 1.3); p.inkRing(q, 14, 1.1, 0.5);
+  p.clip(q, () => { for (let i = 0; i < 90; i++) { const x = r() * 1600, y = 160 + r() * 360; p.ell(x, y, 26 + r() * 30, 20 + r() * 22, r() > 0.5 ? tone[0] : "#4a9a50", 0); } for (let i = 0; i < 28; i++) p.ell(r() * 1600, 300 + r() * 220, 60 + r() * 60, 12, "rgba(255,255,255,.18)", 0); });
+});
+export const bananeira = (v = 0) => art("bananeira" + v, 700, 900, 1, (p) => {
+  const r = rs(33 + v);
+  p.poly(spline([[330, 890], [338, 650], [330, 440], [372, 430], [372, 650], [384, 890]]), "#7fae4a", 13);
+  for (let i = 0; i < 7; i++) { const a = -Math.PI * 0.95 + (i / 6) * Math.PI * 0.9, len = 250 + r() * 70, tx = 352 + Math.cos(a) * len, ty = 440 + Math.sin(a) * len * 0.5 + 90 + Math.abs(Math.cos(a)) * 80;
+    const f = spline([[352, 440], [(352 + tx) / 2, 330 + Math.sin(a) * 60], [tx, ty], [(352 + tx) / 2, 400 + Math.sin(a) * 50]], 8); p.shadedFill(f, "#6cc050", "#237a4a", -2.2, 260, 0.4, 0.75, 1.3); p.inkRing(f, 12, 1.1, 0.5); p.stroke([[352, 440], [tx, ty - 10]], 5, "#2a8a4a"); }
+  for (let i = 0; i < 6; i++) p.ell(372 + (i % 3) * 22, 470 + Math.floor(i / 3) * 26, 18, 38, "#f4d44a", 9, 0, 360, 20);
 });
