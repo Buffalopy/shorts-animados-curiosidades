@@ -45,11 +45,11 @@ export const Chuva: React.FC<{ t: number; n: number; area: V; y?: number; base?:
 
 type GP = { p: V; t: number; h?: number; i?: number; acena?: boolean; pulo?: number; flip?: boolean; roll?: number } & GatoOpts;
 /** gato vivo: pisca, respira, balanca */
-export const Gato: React.FC<GP> = ({ p, t, h = 1.5, i = 0, acena, pulo = 0, flip, roll = 0, humor = "tedio", arnes, braco = 0 }) => {
+export const Gato: React.FC<GP> = ({ p, t, h = 1.5, i = 0, acena, pulo = 0, flip, roll = 0, humor = "tedio", arnes, braco = 0, pelo }) => {
   const pisca = (t + i * 0.77) % 3.1 < 0.11;
   const b: 0 | 1 | 2 = acena ? (Math.floor(t * 3 + i) % 2 ? 1 : 2) : braco;
   const jump = Math.abs(Math.sin(t * 5.2 + i * 2.3)) * pulo;
-  return <Card p={[p[0], p[1] + jump, p[2]]} t={gato({ humor, pisca, braco: b, arnes })} h={h * (1 + 0.012 * Math.sin(t * 2.6 + i))} flip={flip} roll={roll + Math.sin(t * 2.2 + i) * 0.02} shadow={0.45} foot={0.03} />;
+  return <Card p={[p[0], p[1] + jump, p[2]]} t={gato({ humor, pisca, braco: b, arnes, pelo: pelo ?? i % 3 })} h={h * (1 + 0.012 * Math.sin(t * 2.6 + i))} flip={flip} roll={roll + Math.sin(t * 2.2 + i) * 0.02} shadow={0.45} foot={0.03} />;
 };
 
 import { ave, AveOpts } from "./arte";

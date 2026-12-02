@@ -140,10 +140,10 @@ export const rato = (o: RatoOpts = {}) => art("rato2" + JSON.stringify(o), 1100,
   else if (pisca || humor === "feliz") p.arc(250, 645, 38, 28, 200, 340, 12);
   else { p.ell(250, 645, 36, 33, "#fff", 10); p.dot(240, 652, 14); p.poly([[208, 640], [214, 612], [250, 604], [288, 614], [292, 642]], "#9a8f98", 8); }
   p.stroke(humor === "susto" ? [[212, 580], [290, 566]] : [[210, 604], [292, 612]], 10);
-  p.ell(66, 672, 17, 15, "#d9788a", 8);
-  p.stroke([[110, 710], [28, 690]], 4); p.stroke([[112, 724], [24, 738]], 4); p.stroke([[118, 698], [48, 654]], 4);
-  if (humor === "susto") p.ell(142, 745, 22, 18, "#5a1e28", 8); else if (humor === "feliz") p.arc(145, 725, 52, 34, 40, 150, 9);
-  else { p.arc(140, 738, 52, 22, 25, 150, 8); p.poly([[132, 746], [150, 746], [150, 774], [132, 774]], "#fff", 5); }
+  p.ell(70, 668, 17, 15, "#d9788a", 8);
+  p.stroke([[112, 690], [28, 672]], 4, "#f4f0ea"); p.stroke([[114, 704], [26, 722]], 4, "#f4f0ea"); p.stroke([[120, 680], [50, 636]], 4, "#f4f0ea");
+  if (humor === "susto") p.ell(150, 712, 22, 18, "#5a1e28", 8); else if (humor === "feliz") p.arc(155, 690, 50, 32, 40, 150, 9);
+  else { p.arc(150, 702, 48, 20, 25, 150, 8); p.poly([[146, 714], [162, 714], [162, 738], [146, 738]], "#fff", 5); }
   if (braco) leg(430, 700, c, true);
 });
 /** pilha de rabos (cartunesca, sem sangue): fios rosados num monte, alguns amarrados */
@@ -191,39 +191,49 @@ export const tesoura = () => art("tesoura", 500, 400, 1.3, (p) => {
 });
 
 // ---------------- EP03: gato, paraquedas, mosquito, DDT, tigela, aviao, jornal, arroz, cabana ----------------
-export type GatoOpts = { humor?: "tedio" | "feliz" | "susto" | "espirro"; pisca?: boolean; braco?: 0 | 1 | 2; arnes?: boolean; sombra?: boolean };
-export const gato = (o: GatoOpts = {}) => art("gato2" + JSON.stringify(o), 1100, 900, 1.8, (p) => {
-  const { humor = "tedio", pisca = false, braco = 0, arnes = false } = o, L = -2.2, c = "#eba44f", s = "#a85b36", far = "#c98336", belly = "#fff1d8", stripe = "#c8702c", pink = "#f2a0a8";
+export type GatoOpts = { humor?: "tedio" | "feliz" | "susto" | "espirro"; pisca?: boolean; braco?: 0 | 1 | 2; arnes?: boolean; sombra?: boolean; pelo?: number };
+export const gato = (o: GatoOpts = {}) => art("gato3" + JSON.stringify(o), 1100, 900, 1.8, (p) => {
+  const { humor = "tedio", pisca = false, braco = 0, arnes = false, pelo = 0 } = o, L = -2.2, pink = "#f2a0a8";
+  const PAL = [
+    { c: "#eba44f", s: "#a85b36", far: "#c98336", belly: "#fff1d8", stripe: "#c8702c", olho: "#cfe86a" },
+    { c: "#a3abb8", s: "#5a6478", far: "#7e8898", belly: "#f4f6fa", stripe: "#6a7486", olho: "#9fe0a8" },
+    { c: "#3b3745", s: "#1c1824", far: "#2a2634", belly: "#f7f3ea", stripe: "#4a4658", olho: "#ffd23a" },
+  ][pelo % 3];
+  const { c, s, far, belly, stripe, olho } = PAL; const smoking = pelo % 3 === 2;
   const part = (pts: P2[], base = c, R = 260, w = 15) => { const q = spline(pts); p.shadedFill(q, base, s, L, R, 0.4, 0.75, 1.3); p.inkRing(q, w, 1.1, 0.5); return q; };
   const leg = (x: number, y: number, base: string, lift = false) => {
     if (lift) { p.line([[x, y], [x - 58, y + 70], [x - 112, y + 20]], base, 42); p.ell(x - 122, y + 14, 31, 27, belly, 8); return; }
     part([[x - 40, y], [x + 40, y], [x + 32, 760], [x + 40, 845], [x, 862], [x - 40, 845], [x - 30, 745]], base, 190, 14);
-    for (const d of [-18, 0, 18]) p.arc(x + d, 848, 10, 12, 180, 360, 5); p.stroke([[x - 36, 780], [x + 36, 776]], 6, stripe);
+    if (smoking) p.ell(x, 836, 38, 30, belly, 8);
+    for (const d of [-18, 0, 18]) p.arc(x + d, 848, 10, 12, 180, 360, 5); if (!smoking) p.stroke([[x - 36, 780], [x + 36, 776]], 6, stripe);
   };
-  p.line([[920, 560], [1030, 520], [1062, 400], [1010, 290], [1040, 200]], c, 40); for (const [x, y] of [[1040, 470], [1060, 400], [1034, 320]] as P2[]) p.stroke([[x - 22, y - 4], [x + 24, y + 6]], 9, stripe);
+  p.line([[920, 560], [1030, 520], [1062, 400], [1010, 290], [1040, 200]], c, 40); if (!smoking) for (const [x, y] of [[1040, 470], [1060, 400], [1034, 320]] as P2[]) p.stroke([[x - 22, y - 4], [x + 24, y + 6]], 9, stripe);
   leg(480, 640, far); leg(850, 645, far);
   const corpo = part([[390, 500], [520, 410], [740, 400], [900, 470], [950, 600], [900, 730], [700, 770], [520, 760], [410, 700], [360, 600]], c, 420, 16);
-  p.clip(corpo, () => { p.ell(640, 760, 250, 110, belly, 0); for (const x of [520, 600, 680, 760, 840]) { p.stroke([[x, 410], [x + 14, 490]], 11, stripe); p.stroke([[x - 20, 470], [x - 10, 520]], 8, stripe); } p.ell(640, 770, 300, 40, "rgba(120,60,40,.25)", 0); });
-  if (arnes) { p.band([[560, 405], [620, 600], [680, 770]], "#2a4a7a", 24, 6); p.band([[760, 405], [720, 600], [690, 770]], "#2a4a7a", 24, 6); p.dot(700, 410, 20, "#e0aa4f"); p.ell(700, 410, 20, 20, null, 6); p.stroke([[560, 405], [700, 120]], 6); p.stroke([[760, 405], [700, 120]], 6); }
+  p.clip(corpo, () => { p.ell(640, 760, 250, 110, belly, 0); if (smoking) p.ell(470, 560, 90, 150, belly, 0); else for (const x of [520, 600, 680, 760, 840]) { p.stroke([[x, 410], [x + 14, 490]], 11, stripe); p.stroke([[x - 20, 470], [x - 10, 520]], 8, stripe); } p.ell(640, 770, 300, 40, "rgba(120,60,40,.25)", 0); });
+  if (arnes) { p.band([[560, 405], [620, 600], [680, 770]], "#2a4a7a", 24, 6); p.band([[760, 405], [720, 600], [690, 770]], "#2a4a7a", 24, 6); p.dot(700, 410, 20, "#e0aa4f"); p.stroke([[560, 405], [700, 120]], 6); p.stroke([[760, 405], [700, 120]], 6); }
   leg(570, 650, c); leg(780, 655, c);
-  p.poly([[330, 360], [305, 220], [415, 300]], far, 13); p.poly([[310, 330], [312, 260], [372, 310]], pink, 0);
-  const cabeca = part([[430, 470], [420, 380], [350, 310], [250, 290], [140, 320], [80, 400], [90, 500], [170, 570], [290, 590], [400, 550]], c, 290, 16);
-  p.clip(cabeca, () => { for (const x of [250, 290, 330]) p.stroke([[x, 292], [x + 8, 360]], 10, stripe); p.stroke([[420, 430], [350, 440]], 9, stripe); p.stroke([[410, 480], [340, 480]], 9, stripe); p.ell(150, 515, 100, 66, belly, 0); p.ell(340, 520, 46, 26, "rgba(240,110,120,.4)", 0); });
-  p.poly([[395, 380], [440, 215], [310, 330]], c, 13); p.poly([[388, 360], [425, 262], [345, 335]], pink, 0);
+  // orelhas: duas, simetricas, atras da cabeca
+  p.poly([[250, 330], [262, 170], [372, 300]], far, 13); p.poly([[272, 300], [274, 214], [338, 292]], pink, 0);
+  p.poly([[338, 300], [412, 160], [442, 340]], c, 13); p.poly([[366, 300], [408, 208], [424, 310]], pink, 0);
+  const cabeca = part([[430, 470], [420, 380], [350, 310], [250, 290], [140, 320], [80, 400], [80, 500], [150, 575], [290, 595], [400, 550]], c, 290, 16);
+  p.clip(cabeca, () => { if (smoking) p.poly(spline([[238, 285], [270, 285], [274, 380], [250, 440], [214, 380]]), belly, 0); else { for (const x of [250, 290, 330]) p.stroke([[x, 292], [x + 8, 360]], 10, stripe); p.stroke([[420, 430], [350, 440]], 9, stripe); p.stroke([[410, 480], [340, 480]], 9, stripe); } p.ell(170, 525, 120, 70, belly, 0); p.ell(345, 520, 46, 26, "rgba(240,110,120,.4)", 0); });
   const eye = (x: number, y: number) => {
     if (humor === "espirro") { p.stroke([[x - 34, y + 6], [x + 34, y - 8]], 12); return; }
     if (pisca || humor === "feliz") { p.arc(x, y + 8, 38, 28, 200, 340, 12); return; }
     if (humor === "susto") { p.ell(x, y, 42, 46, "#fff", 10); p.ell(x - 4, y + 2, 7, 26, "#2a1a10", 0); return; }
-    p.ell(x, y, 40, 36, "#cfe86a", 10); p.ell(x - 8, y + 4, 10, 29, "#2a1a10", 0); p.poly([[x - 46, y - 2], [x - 36, y - 36], [x, y - 46], [x + 38, y - 34], [x + 46, y - 2]], "#d6903f", 8);
+    p.ell(x, y, 40, 36, olho, 10); p.ell(x - 8, y + 4, 10, 29, "#2a1a10", 0); p.poly([[x - 46, y - 2], [x - 36, y - 36], [x, y - 46], [x + 38, y - 34], [x + 46, y - 2]], smoking ? "#4a4658" : c, 8);
   };
-  eye(225, 418);
-  p.stroke(humor === "susto" ? [[180, 360], [262, 350]] : [[184, 380], [268, 390]], 10);
-  p.poly([[86, 470], [130, 470], [108, 500]], pink, 7); p.stroke([[108, 500], [108, 522]], 5);
-  if (humor === "espirro") { p.ell(124, 556, 34, 36, "#5a1e28", 9); p.ell(124, 568, 20, 14, "#e86e78", 0); }
-  else if (humor === "feliz") { p.ell(126, 540, 44, 32, "#5a1e28", 9, 0, 180, 0); p.ell(126, 552, 24, 11, "#e86e78", 0); }
-  else if (humor === "susto") p.ell(124, 548, 22, 30, "#5a1e28", 9);
-  else { p.arc(100, 526, 30, 20, 20, 160, 7); p.arc(150, 526, 30, 20, 20, 160, 7); }
-  p.stroke([[100, 505], [10, 488]], 4); p.stroke([[100, 520], [5, 540]], 4); p.stroke([[104, 492], [30, 440]], 4);
+  eye(235, 418);
+  p.stroke(humor === "susto" ? [[190, 360], [272, 350]] : [[194, 380], [278, 390]], 10, smoking ? "#1c1824" : undefined);
+  // focinho: dentro do contorno
+  p.poly([[110, 462], [158, 462], [134, 492]], pink, 7); p.stroke([[134, 492], [134, 514]], 5);
+  const mx = 134;
+  if (humor === "espirro") { p.ell(mx, 548, 30, 32, "#5a1e28", 9); p.ell(mx, 560, 18, 12, "#e86e78", 0); }
+  else if (humor === "feliz") { p.ell(mx, 530, 44, 30, "#5a1e28", 9, 0, 180, 0); p.ell(mx, 541, 24, 10, "#e86e78", 0); }
+  else if (humor === "susto") p.ell(mx, 540, 20, 28, "#5a1e28", 9);
+  else { p.arc(mx - 24, 514, 26, 17, 20, 160, 7); p.arc(mx + 24, 514, 26, 17, 20, 160, 7); }
+  p.stroke([[120, 500], [28, 484]], 4, "#f4f0ea"); p.stroke([[120, 514], [24, 532]], 4, "#f4f0ea"); p.stroke([[126, 488], [52, 440]], 4, "#f4f0ea");
   if (braco) leg(500, 640, c, true);
 });
 export const paraq = (v = 0) => art("paraq" + v, 1000, 800, 1, (p) => {
@@ -249,11 +259,11 @@ export const nuvemDDT = () => art("nuvemddt", 600, 450, 1.2, (p) => {
   const c: [number, number, number][] = [[130, 280, 95], [270, 200, 115], [420, 250, 100], [200, 350, 90], [350, 340, 95]];
   for (const [x, y, r] of c) p.ell(x, y, r, r, "#8fb83a", 14); for (const [x, y, r] of c) p.ell(x, y, r - 8, r - 8, "#c4e060", 0);
 });
-export const tigela = () => art("tigela", 700, 500, 1.2, (p) => {
+export const tigela = (txt = "GATO", cheia = false) => art("tigela" + txt + cheia, 700, 500, 1.2, (p) => {
   p.ell(350, 400, 280, 56, "rgba(40,25,30,.25)", 0);
   const q = spline([[80, 250], [130, 400], [260, 440], [440, 440], [570, 400], [620, 250]]); p.shadedFill(q, "#e8543c", "#8a2f28", -2.2, 400, 0.4, 0.75, 1.3); p.inkRing(q, 14, 1.1, 0.5);
   p.ell(350, 250, 270, 66, "#c43a2c", 14); p.ell(350, 258, 230, 46, "#7a2a22", 0);
-  p.stroke([[300, 430], [250, 470]], 0); p.g.font = "900 46px Georgia, serif"; p.g.textAlign = "center"; p.g.fillStyle = "#fff1d8"; p.g.fillText("GATO", 350, 400);
+  p.stroke([[300, 430], [250, 470]], 0); p.g.font = "900 46px Georgia, serif"; p.g.textAlign = "center"; p.g.fillStyle = "#fff1d8"; p.g.fillText(txt, 350, 400); if (cheia) { p.ell(350, 252, 215, 56, "#fffaf0", 12); p.ell(350, 226, 150, 52, "#fffaf0", 11); }
 });
 export const aviao = () => art("aviao", 1200, 500, 1, (p) => {
   const body = spline([[70, 250], [160, 170], [520, 150], [960, 170], [1120, 120], [1150, 220], [1000, 330], [520, 360], [180, 335]], 8);

@@ -5,7 +5,7 @@ import data from "./words.json";
 import { B, C, S, Card, Painted, Stage, DAY, INDOOR, Mood, V } from "../../motor/stage";
 import { planksHD } from "../../motor/base/paint";
 import { placa, simbolo, rato, gato, paraq, mosquito, borrifador, nuvemDDT, tigela, aviao, jornal, arroz, bum } from "../../motor/arte";
-import { Caixote, Ceu, VilaBorneu } from "../../motor/cenarios";
+import { Caixote, Ceu, Mesa, VilaBorneu } from "../../motor/cenarios";
 import { Faixa, Legenda, Seguir } from "../../motor/hud";
 import { Gato, Gente, Rato, clamp, ease, back, mix, R } from "../../motor/elenco";
 import type { Outfit } from "../../motor/base/toon";
@@ -55,11 +55,18 @@ const SHOTS: Shot[] = [
   // 5 gato espirra
   { t: at(47), mood: DAY, shake: 0.4, cam: c([0, 1.5, 7], [0, 1.4, 6], [0, 1.1, 0], [0, 1.2, 0], { fov: 44, blur: 10 }),
     set: (u, t) => { const esp = u % 1.8 > 1.0; return <><VilaBorneu /><Gato p={[0.3, 0, 0]} t={t} h={2.5} humor={esp ? "espirro" : "tedio"} />{esp && <Card p={[-2.0, 1.7, 0.4]} t={bum("ATCHIM!")} h={1.9 * back((u % 1.8 - 1.0) / 0.18)} shadow={0} />}</>; } },
-  // 6 corrente de azar: dominós
-  { t: at(55), mood: DAY, cam: c([0, 2.0, 11.5], [0, 2.1, 10.2], [0, 1.4, 0], [0, 1.4, 0], { fov: 46, blur: 8 }),
-    set: (u, t) => <><VilaBorneu />{[0, 1, 2, 3, 4, 5].map((i) => { const a = ease((u - 0.2 - i * 0.55) / 0.45) * 1.3; const par = [[gato({ humor: "tedio" }), rato({ humor: "feliz" })], [rato({ humor: "feliz" }), arroz(0)], [arroz(1), gato({ humor: "susto" })], [gato({ humor: "tedio" }), rato({ humor: "feliz" })], [rato({ humor: "feliz" }), arroz(2)], [arroz(0), gato({ humor: "susto" })]][i];
-      return <group key={i} position={[-4 + i * 1.6 + 0.35, 0, 0]} rotation={[0, 0, -a]}><B p={[-0.35, 1.0, 0]} s={[0.7, 2.0, 0.5]} c={["#f4efe2", "#f2dc9a"][i % 2]} /><Painted p={[-0.35, 1.5, 0.26]} w={0.5} h={0.41} t={par[0]} /><Painted p={[-0.35, 0.6, 0.26]} w={0.5} h={0.41} t={par[1]} /><B p={[-0.35, 1.0, 0.255]} s={[0.66, 0.05, 0.02]} c="#2a1a10" cast={false} /></group>; })}</>,
+  // 6 corrente de azar: gangorra (gatos sobem, ratos pesam)
+  { t: at(55), mood: DAY, cam: c([-0.7, 2.0, 11], [-0.7, 2.0, 9.8], [-0.7, 1.4, 0], [-0.7, 1.4, 0], { fov: 46, blur: 8 }),
+    set: (u, t) => { const k = ease((u - 0.4) / 2.6), th = 0.3 * k, n = Math.min(7, 1 + Math.floor(Math.max(0, u - 0.5) * 2.2)), Lx = 2.3, yEnd = (x: number) => 1.18 + x * Math.sin(-th) * 1;
+      return <><VilaBorneu />
+        <B p={[0, 0.55, 0]} s={[0.9, 1.1, 0.9]} c="#7d4329" /><group position={[0, 1.15, 0]} rotation={[0, 0, -th]}><B p={[0, 0, 0]} s={[5.4, 0.22, 1]} c="#c58a50" map={planksHD()} rep={[3, 1]} /></group>
+        <Gato p={[-Lx * Math.cos(th) + 0.3, yEnd(-Lx) + 0.12, 0.1]} t={t} h={1.7} pelo={0} humor={k > 0.6 ? "susto" : "tedio"} flip />
+        {Array.from({ length: n }).map((_, i) => { const x = Lx - 0.28 - (i % 4) * 0.62, row = Math.floor(i / 4); return <Rato key={i} i={i} t={t} h={0.95} humor="feliz" flip={i % 2 === 0} p={[x * Math.cos(th), yEnd(x) + 0.12 + row * 0.62, 0.15 + (i % 2) * 0.1]} />; })}</>; },
     hud: (u, t) => t >= at(60) ? <Faixa u={t - at(60)} texto="MENOS GATOS, MAIS RATOS" cor="#ffb74d" y={250} /> : null },
+  // 6b menos comida na mesa
+  { t: at(64), mood: INDOOR, cam: c([0, 2.2, 9.5], [0, 2.3, 8.3], [0, 1.6, 0], [0, 1.6, 0], { fov: 46, blur: 9 }),
+    set: (u, t) => { const vazia = u > 1.4; return <><VilaBorneu /><Gente i={1} t={t} o={ALDEAO(1)} expr="nervous" h={2.2} p={[-2.0, 0, -0.6]} /><Gente i={2} t={t} o={ALDEAO(2)} expr="nervous" h={2.2} p={[2.0, 0, -0.6]} /><Mesa p={[0, 0, 0]} w={3.0} />{[-1, 1].map((x, i) => <Card key={i} p={[x * 0.55, 1.27, 0.15]} t={tigela("", !vazia)} h={0.55} shadow={0.15} />)}{[-1.1, 1.1].map((x, i) => <Rato key={i} i={i} t={t} h={0.8} humor="feliz" flip={i === 0} p={[x, 1.27, 0.35 + (vazia ? 0 : 0)]} />)}</>; },
+    hud: (u, t) => t >= at(66) ? <Faixa u={t - at(66)} texto="MENOS COMIDA NA MESA" cor="#ff7a6a" y={250} /> : null },
   // 7 reforço urgente
   { t: at(70), mood: DAY, cam: c([-1.5, 1.7, 8.4], [0.8, 1.9, 7.4], [0, 1.7, 0], [0, 1.8, 0], { fov: 46, blur: 9 }),
     set: (u, t) => <><VilaBorneu />{[0, 1, 2].map((i) => <Gente key={i} i={i} t={t} o={ALDEAO(i + 1)} expr={i === 1 ? "shock" : "nervous"} h={2.3} p={[-2 + i * 2, 0, 0.3 - (i % 2) * 0.5]} />)}{ratos(t, 5, -1.6, { dx: 1.4, h: 0.9, x: 0.5 })}</>,
@@ -109,7 +116,7 @@ export const Video: React.FC = () => {
   pos[0] += sh + Math.sin(t * 1.3) * 0.025; pos[1] += sh * 0.6 + Math.sin(t * 1.9) * 0.018;
   const foco = cam.foco ?? [0, look[1], 0];
   const focus = Math.hypot(pos[0] - foco[0], pos[1] - foco[1], pos[2] - foco[2]);
-  const flash = [5, 10, 13].includes(i) ? 0.9 * clamp(1 - u / 0.18) : 0;
+  const flash = [5, 11, 14].includes(i) ? 0.9 * clamp(1 - u / 0.18) : 0;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <Stage pos={pos} look={look} fov={cam.fov} roll={(cam.roll ?? 0) * (1 - 0.4 * k)} mood={s.mood} lens={{ focus, blur: cam.blur ?? 8 }}>
