@@ -279,3 +279,17 @@ export const Rio: React.FC = () => (
     {Array.from({ length: 14 }).filter((_, i) => Math.abs(-14 + i * 2.1) > 4.6).map((_, i) => <Card key={i} p={[(i < 4 ? -14 + i * 2.1 : 5 + (i - 4) * 2.1), 0, 4.2 + (i % 2) * 0.5]} t={arroz(i % 3)} h={1.6} shadow={0.1} />)}
   </>
 );
+
+// ---------------- EP05: plantacao de trigo na Australia ----------------
+import { trigo } from "./arte";
+export const Trigal: React.FC<{ cercas?: boolean; semTrigo?: boolean }> = ({ cercas = true, semTrigo }) => (
+  <>
+    <Sky stops={["#ffe6b0", "#f6b07a", "#5a8ad8"]} /><Clouds />
+    <B p={[0, -0.25, -8]} s={[100, 0.5, 60]} map={grassHD()} rep={[22, 14]} c="#d8c06a" cast={false} />
+    <B p={[0, -0.22, 1.2]} s={[100, 0.5, 3.2]} c="#b88c58" cast={false} />
+    {!semTrigo && Array.from({ length: 34 }).map((_, i) => <Card key={i} p={[-30 + i * 1.9 + R(i) * 1.2, 0, -3.2 - (i % 4) * 1.5 - R(i + 9)]} t={trigo(i % 3)} h={1.5 + R(i + 5) * 0.4} flip={i % 2 === 0} shadow={0.1} />)}
+    {cercas && <>{Array.from({ length: 16 }).map((_, i) => <B key={i} p={[-28 + i * 3.8, 0.55, -1.2]} s={[0.14, 1.1, 0.14]} c="#8a5a36" />)}{[0.45, 0.9].map((y) => <B key={y} p={[0, y, -1.2]} s={[60, 0.05, 0.05]} c="#c8c8d0" cast={false} />)}</>}
+    {Array.from({ length: 14 }).map((_, i) => <Card key={"a" + i} p={[-34 + i * 5.2, 0, -15 - (i % 3) * 3]} t={arvore(i % 3)} h={4.6 + R(i) * 2} flip={i % 2 === 0} shadow={0.2} />)}
+    <Card p={[11, 0, -9]} t={cabana(0)} h={3.4} shadow={0.3} />
+  </>
+);
